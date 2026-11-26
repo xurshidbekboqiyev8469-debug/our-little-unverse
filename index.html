@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little Universe 💗</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    background: #080014;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    display: block;
+}
+
+#title {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    color: #ffd5ff;
+    text-align: center;
+    text-shadow: 0 0 15px #ff70f5;
+    pointer-events: none;
+}
+
+#title h1 {
+    font-size: 26px;
+}
+
+#title p {
+    font-size: 12px;
+    margin-top: 8px;
+    color: #e7c8ff;
+}
+
+#hint {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ffc5ff;
+    text-align: center;
+    text-shadow: 0 0 12px #ff40e8;
+    font-size: 15px;
+    z-index: 5;
+    pointer-events: none;
+}
+
+#portalMessage {
+    display: none;
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    background: rgba(25, 5, 45, 0.9);
+    border: 1px solid #ff9af5;
+    box-shadow: 0 0 35px #e94bff;
+    padding: 15px 25px;
+    border-radius: 20px;
+    z-index: 10;
+    text-align: center;
+}
+
+#photoModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(5, 0, 15, 0.93);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#photoModal img {
+    max-width: 85vw;
+    max-height: 75vh;
+    border-radius: 15px;
+    border: 2px solid #ffb5ff;
+    box-shadow: 0 0 35px #ff43ed;
+}
+
+#photoModal p {
+    color: #ffd6ff;
+    margin-top: 20px;
+    font-size: 20px;
+}
+
+#closeModal {
+    margin-top: 20px;
+    border: 0;
+    padding: 12px 25px;
+    border-radius: 25px;
+    background: #bd56ff;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#controls {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 60px 60px 60px;
+    grid-template-rows: 60px 60px;
+    gap: 5px;
+}
+
+.control {
+    background: rgba(130, 70, 200, 0.23);
+    border: 1px solid rgba(220, 170, 255, 0.35);
+    border-radius: 15px;
+    color: #e9b9ff;
+    font-size: 24px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+#up {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#left {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#down {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+#right {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+#jump {
+    position: fixed;
+    bottom: 30px;
+    right: 25px;
+    z-index: 10;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: rgba(160, 65, 220, 0.25);
+    border: 1px solid rgba(255, 180, 255, 0.5);
+    color: #ffc5ff;
+    font-size: 14px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+#interact {
+    position: fixed;
+    bottom: 120px;
+    right: 25px;
+    z-index: 10;
+    display: none;
+    border: 1px solid #ff9fff;
+    background: rgba(130, 40, 180, 0.6);
+    color: white;
+    border-radius: 25px;
+    padding: 12px 20px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#loading {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #080014;
+    color: #ffd5ff;
+    font-size: 22px;
+    text-align: center;
+    transition: opacity 1s;
+}
+
+@media (max-width: 600px) {
+    #title h1 {
+        font-size: 20px;
+    }
+
+    #title p {
+        font-size: 10px;
+    }
+
+    #controls {
+        left: 10px;
+        bottom: 12px;
+        grid-template-columns: 48px 48px 48px;
+        grid-template-rows: 48px 48px;
+    }
+
+    .control {
+        font-size: 20px;
+    }
+
+    #jump {
+        width: 65px;
+        height: 65px;
+        right: 15px;
+        bottom: 15px;
+    }
+
+    #interact {
+        right: 15px;
+        bottom: 95px;
+    }
+
+    #hint {
+        bottom: 125px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+    <div>🌌 Our Little Universe 💗<br><br>
+    <small>Loading our universe...</small></div>
+</div>
+
+<div id="title">
+    <h1>Our Little Universe 💗</h1>
+    <p>WASD / Arrow Keys — Move · Mouse — Look · SPACE — Jump</p>
+</div>
+
+<div id="hint">
+    Explore the stars with your little astronaut 🐈
+</div>
+
+<div id="portalMessage">
+    ✨ Go closer to a memory portal ✨
+</div>
+
+<button id="interact">💗 Open Memory</button>
+
+<div id="controls">
+    <button class="control" id="up">▲</button>
+    <button class="control" id="left">◀</button>
+    <button class="control" id="down">▼</button>
+    <button class="control" id="right">▶</button>
+</div>
+
+<button id="jump">JUMP ✨</button>
+
+<div id="photoModal">
+    <img id="modalImage" src="" alt="Our memory">
+    <p id="modalText">A beautiful memory 💗</p>
+    <button id="closeModal">Back to universe ✨</button>
+</div>
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+/* =================================
+   1. SCENE
+================================= */
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x080014);
+scene.fog = new THREE.FogExp2(0x080014, 0.009);
+
+const camera = new THREE.PerspectiveCamera(
+    70,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+document.body.appendChild(renderer.domElement);
+
+
+/* =================================
+   2. LIGHTS
+================================= */
+
+const ambient = new THREE.AmbientLight(0xffffff, 1.2);
+scene.add(ambient);
+
+const pinkLight = new THREE.PointLight(0xff66ff, 2, 100);
+pinkLight.position.set(0, 10, -15);
+scene.add(pinkLight);
+
+const blueLight = new THREE.PointLight(0x6677ff, 2, 100);
+blueLight.position.set(-15, 10, -20);
+scene.add(blueLight);
+
+
+/* =================================
+   3. STARS
+================================= */
+
+const starGeometry = new THREE.BufferGeometry();
+const starPositions = [];
+
+for (let i = 0; i < 2500; i++) {
+    starPositions.push(
+        (Math.random() - 0.5) * 300,
+        (Math.random() - 0.5) * 150,
+        -Math.random() * 300
+    );
+}
+
+starGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(starPositions, 3)
+);
+
+const starMaterial = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.4,
+    transparent: true,
+    opacity: 0.9
+});
+
+const stars = new THREE.Points(starGeometry, starMaterial);
+scene.add(stars);
+
+
+/* =================================
+   4. GROUND / SPACE FLOOR
+================================= */
+
+const floorGeometry = new THREE.PlaneGeometry(500, 500, 50, 50);
+
+const floorMaterial = new THREE.MeshStandardMaterial({
+    color: 0x100522,
+    roughness: 0.8,
+    metalness: 0.2
+});
+
+const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.05;
+scene.add(floor);
+
+
+/* Purple neon grid */
+
+const grid = new THREE.GridHelper(
+    500,
+    100,
+    0x9933ff,
+    0x32104f
+);
+
+grid.position.y = 0.02;
+scene.add(grid);
+
+
+/* =================================
+   5. PLANETS
+================================= */
+
+function createPlanet(x, y, z, radius, color, ring = false) {
+
+    const planet = new THREE.Group();
+
+    const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 40, 40),
+        new THREE.MeshStandardMaterial({
+            color: color,
+            roughness: 0.7,
+            metalness: 0.2
+        })
+    );
+
+    planet.add(sphere);
+
+    if (ring) {
+        const ringMesh = new THREE.Mesh(
+            new THREE.TorusGeometry(radius * 1.5, radius * 0.12, 12, 100),
+            new THREE.MeshStandardMaterial({
+                color: 0xffb5ff,
+                emissive: 0x552255
+            })
+        );
+
+        ringMesh.rotation.x = Math.PI / 2.4;
+        planet.add(ringMesh);
+    }
+
+    planet.position.set(x, y, z);
+    scene.add(planet);
+
+    return planet;
+}
+
+const planets = [];
+
+planets.push(createPlanet(-22, 13, -35, 7, 0x9e65db, true));
+planets.push(createPlanet(18, 18, -60, 9, 0xf277c9, true));
+planets.push(createPlanet(5, 10, -100, 5, 0x6843d9, false));
+planets.push(createPlanet(-30, 25, -120, 4, 0xffaadd, true));
+planets.push(createPlanet(35, 12, -150, 8, 0x5577ff, true));
+
+/* Small moons */
+
+for (let i = 0; i < 20; i++) {
+    const moon = new THREE.Mesh(
+        new THREE.SphereGeometry(Math.random() * 0.6 + 0.2, 16, 16),
+        new THREE.MeshStandardMaterial({
+            color: 0xc7aaff
+        })
+    );
+
+    moon.position.set(
+        (Math.random() - 0.5) * 100,
+        Math.random() * 30 + 5,
+        -Math.random() * 200
+    );
+
+    scene.add(moon);
+}
+
+
+/* =================================
+   6. LOVE TEXT
+================================= */
+
+function createTextSprite(text, color = "#ff8af4") {
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 256;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.font = "bold 150px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 45;
+    ctx.fillStyle = color;
+
+    ctx.fillText(text, 512, 128);
+
+    const texture = new THREE.CanvasTexture(canvas);
+
+    const material = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true
+    });
+
+    const sprite = new THREE.Sprite(material);
+
+    sprite.scale.set(22, 5.5, 1);
+
+    return sprite;
+}
+
+const loveText = createTextSprite("LOVE 💗");
+loveText.position.set(0, 7, -35);
+scene.add(loveText);
+
+const loveText2 = createTextSprite("YOU & ME ✨", "#ffc6ff");
+loveText2.position.set(0, 15, -80);
+loveText2.scale.set(17, 4.5, 1);
+scene.add(loveText2);
+
+const loveText3 = createTextSprite("OUR LITTLE UNIVERSE", "#bbaaff");
+loveText3.position.set(0, 8, -140);
+loveText3.scale.set(30, 5, 1);
+scene.add(loveText3);
+
+
+/* =================================
+   7. FLOATING HEARTS
+================================= */
+
+const hearts = [];
+
+function createHeart() {
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.font = "100px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("💗", 64, 64);
+
+    const texture = new THREE.CanvasTexture(canvas);
+
+    const heart = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true
+        })
+    );
+
+    heart.scale.set(2, 2, 1);
+
+    heart.position.set(
+        (Math.random() - 0.5) * 60,
+        Math.random() * 15 + 2,
+        -Math.random() * 150
+    );
+
+    scene.add(heart);
+    hearts.push(heart);
+}
+
+for (let i = 0; i < 35; i++) {
+    createHeart();
+}
+
+
+/* =================================
+   8. CAT
+================================= */
+
+const cat = new THREE.Group();
+scene.add(cat);
+
+const whiteMaterial = new THREE.MeshStandardMaterial({
+    color: 0xfff4ff,
+    roughness: 0.8
+});
+
+const pinkMaterial = new THREE.MeshStandardMaterial({
+    color: 0xff9bd8
+});
+
+const blackMaterial = new THREE.MeshStandardMaterial({
+    color: 0x25152e
+});
+
+const catBody = new THREE.Mesh(
+    new THREE.SphereGeometry(0.55, 24, 24),
+    whiteMaterial
+);
+
+catBody.scale.set(1, 1.2, 1.4);
+catBody.position.y = 0.8;
+cat.add(catBody);
+
+
+/* Head */
+
+const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.5, 32, 32),
+    whiteMaterial
+);
+
+head.position.set(0, 1.6, -0.4);
+cat.add(head);
+
+
+/* Ears */
+
+function createEar(x) {
+
+    const ear = new THREE.Mesh(
+        new THREE.ConeGeometry(0.22, 0.45, 4),
+        whiteMaterial
+    );
+
+    ear.position.set(x, 2.05, -0.42);
+    ear.rotation.z = x > 0 ? -0.15 : 0.15;
+    cat.add(ear);
+
+    const innerEar = new THREE.Mesh(
+        new THREE.ConeGeometry(0.12, 0.28, 4),
+        pinkMaterial
+    );
+
+    innerEar.position.set(x, 2.03, -0.29);
+    cat.add(innerEar);
+}
+
+createEar(-0.3);
+createEar(0.3);
+
+
+/* Eyes */
+
+function createEye(x) {
+
+    const eye = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 16, 16),
+        blackMaterial
+    );
+
+    eye.position.set(x, 1.62, -0.85);
+    cat.add(eye);
+}
+
+createEye(-0.18);
+createEye(0.18);
+
+
+/* Nose */
+
+const nose = new THREE.Mesh(
+    new THREE.SphereGeometry(0.055, 12, 12),
+    pinkMaterial
+);
+
+nose.position.set(0, 1.43, -0.9);
+cat.add(nose);
+
+
+/* Cheeks */
+
+for (let x of [-0.3, 0.3]) {
+
+    const cheek = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 12, 12),
+        pinkMaterial
+    );
+
+    cheek.scale.set(1.3, 0.7, 0.5);
+    cheek.position.set(x, 1.4, -0.8);
+
+    cat.add(cheek);
+}
+
+
+/* Legs */
+
+const legs = [];
+
+for (let x of [-0.25, 0.25]) {
+    for (let z of [-0.25, 0.3]) {
+
+        const leg = new THREE.Mesh(
+            new THREE.SphereGeometry(0.16, 16, 16),
+            whiteMaterial
+        );
+
+        leg.scale.set(0.8, 1.3, 0.8);
+        leg.position.set(x, 0.25, z);
+
+        cat.add(leg);
+        legs.push(leg);
+    }
+}
+
+
+/* Tail */
+
+const tail = new THREE.Group();
+
+const tailPart1 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.07, 0.09, 0.8, 12),
+    whiteMaterial
+);
+
+tailPart1.position.y = 0.4;
+
+const tailPart2 = new THREE.Mesh(
+    new THREE.SphereGeometry(0.12, 12, 12),
+    whiteMaterial
+);
+
+tailPart2.position.y = 0.85;
+
+tail.add(tailPart1);
+tail.add(tailPart2);
+
+tail.position.set(0, 0.65, 0.7);
+tail.rotation.x = -0.6;
+
+cat.add(tail);
+
+
+/* Cat position */
+
+cat.position.set(0, 0, 0);
+
+
+/* =================================
+   9. PHOTO PORTALS
+================================= */
+
+const portals = [];
+
+function createPortal(x, z, photo, title, color) {
+
+    const group = new THREE.Group();
+
+    /* Outer frame */
+
+    const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(4.2, 5.2, 0.25),
+        new THREE.MeshStandardMaterial({
+            color: color,
+            emissive: color,
+            emissiveIntensity: 0.6,
+            metalness: 0.7
+        })
+    );
+
+    group.add(frame);
+
+    /* Picture */
+
+    const loader = new THREE.TextureLoader();
+
+    loader.load(
+        photo,
+        function(texture) {
+
+            texture.colorSpace = THREE.SRGBColorSpace;
+
+            const picture = new THREE.Mesh(
+                new THREE.PlaneGeometry(3.7, 4.7),
+                new THREE.MeshBasicMaterial({
+                    map: texture
+                })
+            );
+
+            picture.position.z = 0.16;
+            group.add(picture);
+        },
+        undefined,
+        function() {
+            console.log("Rasm topilmadi: " + photo);
+        }
+    );
+
+    /* Portal label */
+
+    const label = createTextSprite(title, "#ffd5ff");
+    label.scale.set(7, 1.8, 1);
+    label.position.y = 3.1;
+    group.add(label);
+
+    /* Floating particles */
+
+    for (let i = 0; i < 12; i++) {
+
+        const particle = new THREE.Mesh(
+            new THREE.SphereGeometry(0.07, 8, 8),
+            new THREE.MeshBasicMaterial({
+                color: color
+            })
+        );
+
+        particle.position.set(
+            (Math.random() - 0.5) * 5,
+            Math.random() * 5,
+            Math.random() * 0.5
+            );
+
+            group.add(particle);
+    }
+
+    group.position.set(x, 2.6, z);
+    scene.add(group);
+
+    portals.push({
+        group: group,
+        x: x,
+        z: z,
+        photo: photo,
+        title: title
+    });
+
+    return group;
+}
+
+createPortal(-6, -18, "images/photo1.jpg", "Memory 1 💗", 0xff77dd);
+createPortal(0, -26, "images/photo2.jpg", "Memory 2 ✨", 0xbb88ff);
+createPortal(6, -18, "images/photo3.jpg", "Memory 3 💕", 0xff99cc);
+
+
+/* =================================
+   10. CONTROLS
+================================= */
+
+const keys = {};
+
+window.addEventListener("keydown", function(e) {
+
+    keys[e.key.toLowerCase()] = true;
+
+    if (e.code === "Space") {
+        jump();
+        e.preventDefault();
+    }
+
+    if (e.key.toLowerCase() === "e") {
+        openNearbyPortal();
+    }
+});
+
+window.addEventListener("keyup", function(e) {
+    keys[e.key.toLowerCase()] = false;
+});
+
+
+/* Touch buttons */
+
+function setupButton(id, key) {
+
+    const button = document.getElementById(id);
+
+    button.addEventListener("pointerdown", function(e) {
+        e.preventDefault();
+        keys[key] = true;
+    });
+
+    button.addEventListener("pointerup", function() {
+        keys[key] = false;
+    });
+
+    button.addEventListener("pointerleave", function() {
+        keys[key] = false;
+    });
+
+    button.addEventListener("pointercancel", function() {
+        keys[key] = false;
+    });
+}
+
+setupButton("up", "w");
+setupButton("down", "s");
+setupButton("left", "a");
+setupButton("right", "d");
+
+
+/* =================================
+   11. MOUSE LOOK
+================================= */
+
+let mouseDown = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
+
+let cameraAngle = 0;
+let cameraVertical = 0;
+
+renderer.domElement.addEventListener("pointerdown", function(e) {
+
+    mouseDown = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+});
+
+window.addEventListener("pointerup", function() {
+    mouseDown = false;
+});
+
+window.addEventListener("pointermove", function(e) {
+
+    if (!mouseDown) return;
+
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+
+    cameraAngle -= dx * 0.004;
+    cameraVertical += dy * 0.003;
+
+    cameraVertical = Math.max(-0.5, Math.min(0.5, cameraVertical));
+});
+
+
+/* =================================
+   12. JUMP
+================================= */
+
+let jumping = false;
+let jumpVelocity = 0;
+
+function jump() {
+
+    if (!jumping) {
+        jumping = true;
+        jumpVelocity = 0.18;
+    }
+}
+
+document.getElementById("jump").addEventListener("pointerdown", jump);
+
+
+/* =================================
+   13. PORTAL INTERACTION
+================================= */
+
+const interactButton = document.getElementById("interact");
+
+let nearbyPortal = null;
+
+function openNearbyPortal() {
+
+    if (!nearbyPortal) return;
+
+    document.getElementById("modalImage").src = nearbyPortal.photo;
+
+    document.getElementById("modalText").textContent =
+        nearbyPortal.title + " 💗";
+
+    document.getElementById("photoModal").style.display = "flex";
+}
+
+interactButton.addEventListener("click", openNearbyPortal);
+
+document.getElementById("closeModal").addEventListener("click", function() {
+    document.getElementById("photoModal").style.display = "none";
+});
+
+
+/* =================================
+   14. CAMERA
+================================= */
+
+const cameraDistance = 8;
+
+function updateCamera() {
+
+    const offsetX = Math.sin(cameraAngle) * cameraDistance;
+    const offsetZ = Math.cos(cameraAngle) * cameraDistance;
+
+    camera.position.x = cat.position.x + offsetX;
+    camera.position.y = cat.position.y + 4 + cameraVertical * 10;
+    camera.position.z = cat.position.z + offsetZ;
+
+    camera.lookAt(
+        cat.position.x,
+        cat.position.y + 1.5,
+        cat.position.z - 4
+    );
+}
+
+
+/* =================================
+   15. ANIMATION
+================================= */
+
+let clock = new THREE.Clock();
+let walkTime = 0;
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    const delta = clock.getDelta();
+    const time = clock.elapsedTime;
+
+    /* Planets rotation */
+
+    planets.forEach((planet, index) => {
+        planet.rotation.y += delta * (0.05 + index * 0.02);
+    });
+
+    /* Hearts floating */
+
+    hearts.forEach((heart, index) => {
+
+        heart.position.y += Math.sin(time + index) * 0.002;
+        heart.material.opacity = 0.6 + Math.sin(time * 2 + index) * 0.3;
+    });
+
+    /* LOVE movement */
+
+    loveText.position.y = 7 + Math.sin(time * 1.5) * 0.5;
+    loveText.material.opacity = 0.8 + Math.sin(time * 2) * 0.2;
+
+    loveText2.position.y = 15 + Math.sin(time) * 0.5;
+
+    /* Cat movement */
+
+    let moving = false;
+
+    let forward = 0;
+    let sideways = 0;
+
+    if (keys["w"] || keys["arrowup"]) forward = 1;
+    if (keys["s"] || keys["arrowdown"]) forward = -1;
+    if (keys["a"] || keys["arrowleft"]) sideways = -1;
+    if (keys["d"] || keys["arrowright"]) sideways = 1;
+
+    if (forward !== 0 || sideways !== 0) {
+
+        moving = true;
+
+        const direction = cameraAngle;
+
+        const moveX =
+            Math.sin(direction) * forward +
+            Math.cos(direction) * sideways;
+
+        const moveZ =
+            -Math.cos(direction) * forward +
+            Math.sin(direction) * sideways;
+
+        cat.position.x += moveX * delta * 7;
+        cat.position.z += moveZ * delta * 7;
+
+        cat.rotation.y = Math.atan2(moveX, -moveZ);
+
+        walkTime += delta * 10;
+
+        legs.forEach((leg, i) => {
+            leg.position.y = 0.25 + Math.sin(walkTime + i * Math.PI) * 0.12;
+        });
+
+        catBody.position.y = 0.8 + Math.sin(walkTime * 2) * 0.04;
+        head.position.y = 1.6 + Math.sin(walkTime * 2) * 0.04;
+
+    } else {
+
+        legs.forEach(leg => {
+            leg.position.y = 0.25;
+        });
+
+        catBody.position.y = 0.8;
+        head.position.y = 1.6;
+    }
+
+    /* Tail movement */
+
+    tail.rotation.z = Math.sin(time * 3) * 0.3;
+    tail.rotation.x = -0.6 + Math.sin(time * 2) * 0.15;
+
+    /* Jump */
+
+    if (jumping) {
+
+        cat.position.y += jumpVelocity;
+        jumpVelocity -= 0.009;
+
+        if (cat.position.y <= 0) {
+            cat.position.y = 0;
+            jumping = false;
+            jumpVelocity = 0;
+        }
+    }
+
+    /* Portal detection */
+
+    nearbyPortal = null;
+
+    portals.forEach(portal => {
+
+        const dx = cat.position.x - portal.x;
+        const dz = cat.position.z - portal.z;
+
+        const distance = Math.sqrt(dx * dx + dz * dz);
+
+        portal.group.rotation.y =
+            Math.sin(time * 0.5) * 0.08;
+
+        if (distance < 5) {
+            nearbyPortal = portal;
+        }
+    });
+
+    if (nearbyPortal) {
+        interactButton.style.display = "block";
+        document.getElementById("hint").textContent =
+            "Press E or tap 💗 Open Memory";
+    } else {
+        interactButton.style.display = "none";
+        document.getElementById("hint").textContent =
+            "Explore the stars with your little astronaut 🐈";
+    }
+
+    /* Camera */
+
+    updateCamera();
+
+    renderer.render(scene, camera);
+}
+
+
+/* =================================
+   16. RESIZE
+================================= */
+
+window.addEventListener("resize", function() {
+
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+
+/* =================================
+   17. START
+================================= */
+
+setTimeout(function() {
+
+    const loading = document.getElementById("loading");
+
+    loading.style.opacity = "0";
+
+    setTimeout(function() {
+        loading.style.display = "none";
+    }, 1000);
+
+}, 1500);
+
+animate();
+
+</script>
+
+</body>
+</html>
